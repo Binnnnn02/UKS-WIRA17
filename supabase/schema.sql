@@ -24,3 +24,20 @@ create policy "Internal users manage medicines" on public.medicines
 
 grant select, insert, update, delete on public.patients to anon, authenticated;
 grant select, insert, update, delete on public.medicines to anon, authenticated;
+
+-- Realtime: listen to patients and medicine tables.
+do $$
+begin
+  if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    execute 'create publication supabase_realtime';
+  end if;
+
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'patients') then
+    execute 'alter publication supabase_realtime add table public.patients';
+  end if;
+
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'medicines') then
+    execute 'alter publication supabase_realtime add table public.medicines';
+  end if;
+end
+$$;

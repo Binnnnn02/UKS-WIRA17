@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Boxes, HeartPulse, LayoutDashboard, Menu, Plus, UsersRound, X } from 'lucide-react';
-import { isSupabaseConfigured } from './lib/supabase.js';
+import { isSupabaseConfigured, supabase } from './lib/supabase.js';
 import { uksApi } from './lib/uksApi.js';
 import DashboardPage from './pages/DashboardPage.jsx';
 import PatientsPage from './pages/PatientsPage.jsx';
@@ -28,16 +28,33 @@ export default function App() {
   const [toast, setToast] = useState('');
 
   const notify = (message) => { setToast(message); window.setTimeout(() => setToast(''), 3200); };
-  const loadData = useCallback(async () => {
-    if (!isSupabaseConfigured) { setLoading(false); return; }
-    setLoading(true); setError('');
+  const loadData = useCallback(async ({ silent = false } = {}) => {
+    if (!isSupabaseConfigured) { if (!silent) setLoading(false); return; }
+    if (!silent) setLoading(true);
+    setError('');
     try {
       const [patientRows, medicineRows] = await Promise.all([uksApi.getPatients(), uksApi.getMedicines()]);
       setPatients(patientRows); setMedicines(medicineRows);
     } catch (cause) { setError(cause.message || 'Data gagal dimuat dari Supabase.'); }
-    finally { setLoading(false); }
+    finally { if (!silent) setLoading(false); }
   }, []);
   useEffect(() => { loadData(); }, [loadData]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined;
+
+    const channel = supabase
+      .channel('uks-live-data')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'patients' }, () => {
+        void loadData({ silent: true });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'medicines' }, () => {
+        void loadData({ silent: true });
+      })
+      .subscribe();
+
+    return () => { void supabase.removeChannel(channel); };
+  }, [loadData]);
 
   const savePatient = async (patient) => {
     setSaving(true);
