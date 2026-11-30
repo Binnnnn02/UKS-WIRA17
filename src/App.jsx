@@ -56,6 +56,21 @@ export default function App() {
     return () => { void supabase.removeChannel(channel); };
   }, [loadData]);
 
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined;
+
+    const refreshIfVisible = () => {
+      if (document.visibilityState === 'visible') void loadData({ silent: true });
+    };
+    const timer = window.setInterval(refreshIfVisible, 8000);
+    document.addEventListener('visibilitychange', refreshIfVisible);
+
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshIfVisible);
+    };
+  }, [loadData]);
+
   const savePatient = async (patient) => {
     setSaving(true);
     try { await uksApi.savePatient(patient); setPatientModal(null); await loadData(); notify(patient.id ? 'Catatan pasien diperbarui.' : 'Pasien berhasil dicatat.'); }
