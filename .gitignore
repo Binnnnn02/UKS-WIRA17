@@ -1,0 +1,15 @@
+# Dependencies and generated builds
+node_modules/
+dist/
+.vercel/
+coverage/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
