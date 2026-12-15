@@ -2,6 +2,8 @@ export const patientStatuses = ['Dalam Perawatan di UKS', 'Kembali ke Kelas', 'D
 export const activities = ['Upacara Bendera', 'Lomba/Classmeeting', 'HUT Sekolah', 'Ekstrakurikuler', 'KBM Harian', 'Kegiatan Besar Lainnya'];
 export const medicineCategories = ['Obat Oral', 'Obat Luar', 'P3K / Alat Medis'];
 export const medicineUnits = ['Tablet', 'Sachet', 'Botol', 'Tube', 'Roll', 'Kotak', 'Pcs'];
+export const requestTypes = ['Pemberian / Minta Obat', 'Peminjaman Alkes / Obat'];
+export const requestStatuses = ['Menunggu', 'Diberikan', 'Dipinjam', 'Dikembalikan', 'Ditolak'];
 export const schoolClasses = [
   'X-RPL', 'X-BR 1', 'X-BR 2', 'X-AK 1', 'X-AK 2', 'X-MP',
   'XI-RPL 1', 'XI-RPL 2', 'XI-AK 1', 'XI-AK 2', 'XI-MP', 'XI-BR',
