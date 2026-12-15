@@ -34,7 +34,8 @@ export default function MedicineRequestModal({ request, medicines, onClose, onSa
     } else {
       setForm(getInitialForm(medicines));
     }
-  }, [request, medicines]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request]);
 
   const update = (event) => {
     const { name, value } = event.target;

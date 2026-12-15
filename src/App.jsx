@@ -71,7 +71,7 @@ export default function App() {
   }, [loadData]);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) return undefined;
+    if (!isSupabaseConfigured || patientModal || medicineModal || requestModal || error) return undefined;
 
     const refreshIfVisible = () => {
       if (document.visibilityState === 'visible') void loadData({ silent: true });
@@ -83,7 +83,7 @@ export default function App() {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refreshIfVisible);
     };
-  }, [loadData]);
+  }, [loadData, patientModal, medicineModal, requestModal, error]);
 
   const savePatient = async (patient) => {
     setSaving(true);
